@@ -544,31 +544,135 @@ Expected:
 
 ---
 
-## 23. Optional: Install NVIDIA Drivers
+## 23. Post-Install Updates
 
-For systems with NVIDIA GPUs:
-
-```bash
-ubuntu-drivers devices
-sudo ubuntu-drivers autoinstall
-sudo reboot
-```
-
-After reboot:
-
-```bash
-nvidia-smi
-```
-
----
-
-## 24. Optional: Install Common Desktop Tools
+After the first successful boot into the installed system, update everything:
 
 ```bash
 sudo apt update
 sudo apt full-upgrade -y
 sudo apt autoremove -y
 ```
+
+Reboot after major updates:
+
+```bash
+sudo reboot
+```
+
+After reboot, confirm the RAID arrays still assembled correctly:
+
+```bash
+cat /proc/mdstat
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
+findmnt /
+findmnt /boot
+findmnt /boot/efi
+```
+
+Expected:
+
+```text
+/          -> /dev/md1
+/boot      -> /dev/md0
+/boot/efi  -> EFI partition
+```
+
+---
+
+## 24. Install NVIDIA Drivers
+
+For systems with NVIDIA GPUs, first check what Ubuntu recommends:
+
+```bash
+ubuntu-drivers devices
+```
+
+Install the recommended NVIDIA driver automatically:
+
+```bash
+sudo ubuntu-drivers autoinstall
+sudo reboot
+```
+
+After reboot, verify the driver is loaded:
+
+```bash
+nvidia-smi
+```
+
+A successful result should show the installed NVIDIA driver version, CUDA version, and detected GPU or GPUs.
+
+For multi-GPU systems, also check:
+
+```bash
+nvidia-smi -L
+nvidia-smi topo -m
+```
+
+Example successful multi-GPU output:
+
+```text
+GPU 0: NVIDIA GeForce RTX 3090
+GPU 1: NVIDIA GeForce RTX 3090
+```
+
+Example topology output showing NVLink between two GPUs:
+
+```text
+        GPU0    GPU1    CPU Affinity    NUMA Affinity
+GPU0     X      NV4     0-63            0
+GPU1    NV4      X      0-63            0
+```
+
+In the topology output, `NV4` means the GPUs are connected through a bonded set of 4 NVLinks. If your system does not have NVLink, you may instead see values like `PHB`, `PXB`, `PIX`, `NODE`, or `SYS`.
+
+If the system reaches GRUB but gets stuck at a blank or gray screen after choosing Ubuntu, try a temporary text-mode boot:
+
+1. At the GRUB menu, highlight Ubuntu.
+2. Press `e`.
+3. Find the line that starts with `linux`.
+4. Remove `quiet splash`.
+5. Add:
+
+```text
+nomodeset systemd.unit=multi-user.target
+```
+
+6. Press `Ctrl + X` or `F10` to boot.
+
+Once logged in, reinstall or repair the desktop and NVIDIA stack:
+
+```bash
+sudo apt update
+sudo apt install -y ubuntu-desktop gdm3 network-manager linux-generic
+sudo ubuntu-drivers autoinstall
+sudo reboot
+```
+
+If needed, disable Wayland for GDM:
+
+```bash
+sudo nano /etc/gdm3/custom.conf
+```
+
+Make sure this exists under `[daemon]`:
+
+```ini
+WaylandEnable=false
+```
+
+Then reboot:
+
+```bash
+sudo reboot
+```
+
+---
+
+## 25. Install Common Desktop Software
+
+Install the normal desktop utilities and tools:
 
 ```bash
 sudo apt install -y \
@@ -582,13 +686,25 @@ sudo apt install -y \
   nvtop
 ```
 
+Check Firefox:
+
+```bash
+firefox --version
+```
+
+If Firefox is missing:
+
+```bash
+sudo snap install firefox
+```
+
 Enable Flathub:
 
 ```bash
 sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 ```
 
-Example Flatpak apps:
+Install common desktop apps from Flathub:
 
 ```bash
 flatpak install -y flathub \
@@ -599,9 +715,64 @@ flatpak install -y flathub \
   org.gimp.GIMP
 ```
 
+Optional GPU monitoring:
+
+```bash
+nvtop
+```
+
 ---
 
-## 25. Save Proof of the Final Install
+## 26. Enable SSH and Basic Firewall
+
+Enable SSH:
+
+```bash
+sudo systemctl enable --now ssh
+```
+
+Allow SSH through UFW:
+
+```bash
+sudo ufw allow OpenSSH
+```
+
+Enable UFW:
+
+```bash
+sudo ufw enable
+sudo ufw status verbose
+```
+
+---
+
+## 27. Useful Verification Commands
+
+After updates, NVIDIA drivers, and software installs, these commands are useful for confirming the system is healthy:
+
+```bash
+nvidia-smi
+cat /proc/mdstat
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
+findmnt /
+findmnt /boot
+findmnt /boot/efi
+cat /etc/fstab
+cat /etc/mdadm/mdadm.conf
+sudo efibootmgr -v
+sudo find /boot/efi/EFI -type f
+```
+
+For NVIDIA systems:
+
+```bash
+nvidia-smi -L
+nvidia-smi topo -m
+```
+
+---
+
+## 28. Save Proof of the Final Install
 
 ```bash
 mkdir -p ~/install-proof
@@ -648,6 +819,8 @@ If NVIDIA is installed, add:
 
 ```bash
 nvidia-smi | tee ~/install-proof/nvidia-smi.txt
+nvidia-smi -L | tee ~/install-proof/nvidia-gpus.txt
+nvidia-smi topo -m | tee ~/install-proof/nvidia-topology.txt
 ```
 
 ---
@@ -679,4 +852,3 @@ The final mounted layout looked like:
 /boot      /dev/md0       ext4
 /boot/efi  EFI partition  vfat
 ```
-

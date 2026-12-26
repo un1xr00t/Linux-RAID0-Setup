@@ -19,6 +19,8 @@ Choose one of the following paths:
 | [Ubuntu Server with optional software RAID](docs/raid-setup.md) | Multiple drives; choose redundancy or throughput according to workload |
 | [Manual Desktop installation](docs/manual-raid-installation.md) | Advanced fallback when the installer cannot handle the desired arrays |
 
+For a multi-drive software RAID installation, the recommended path is Ubuntu Server custom storage, followed by installing Ubuntu Desktop on the working system if a GUI is desired. The [step-by-step guide](docs/raid-setup.md) covers EFI, RAID creation, installer troubleshooting, first boot and the desktop conversion. The [network wait fix](docs/troubleshooting.md#slow-boot-after-server-to-desktop-conversion) covers a possible startup delay after conversion.
+
 RAID is not required for AI. With multiple drives, consider RAID1 for redundancy or RAID0 for replaceable datasets and model caches where throughput matters. RAID0 loses the entire array if any member fails; RAID is not a backup. Separate OS and data drives are also a valid choice.
 
 ## 2. Install the AI stack

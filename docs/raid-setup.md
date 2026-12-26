@@ -1,21 +1,13 @@
-# Optional software RAID using Ubuntu Server
+# Ubuntu Server with optional software RAID
 
-**Destructive installation:** back up all selected drives. RAID0 has no redundancy. Prefer RAID1 or separate OS/data storage when availability matters. The installer screens vary by Ubuntu release.
+Follow the complete installation sequence:
 
-Boot Ubuntu Server in UEFI mode and choose custom storage. Identify drives by model and capacity. Use GPT partitions on each selected drive. A possible performance-oriented layout is an independent FAT32 EFI system partition on each drive (approximately 1 GiB), equal-sized RAID member partitions for `/boot` (2–4 GiB each), and remaining equal-sized partitions for root. Mark the intended boot disks in the installer and create software RAID1 for `/boot`, formatted ext4, and RAID0 for `/`, formatted ext4. Use RAID1 for root instead if redundancy is desired. Confirm the installer summary before writing changes. Do not put EFI partitions into mdadm arrays. If the installer cannot express this layout, use the manual fallback guide or standard storage.
+1. [Prepare installation media](installation/01-preparing-installation-media.md)
+2. [Ubuntu Server installer walkthrough](installation/03-ubuntu-server-installation.md)
+3. [Create optional software RAID](installation/04-optional-software-raid.md)
+4. [Verify the first Server boot](installation/06-post-installation-verification.md)
+5. [Convert Server to Desktop](installation/05-server-to-desktop-conversion.md)
+6. [Diagnose and fix network wait delays](troubleshooting/slow-boot-network-services.md)
+7. [Deploy AI/ML tools](ai-ml-deployment.md)
 
-Complete installation, reboot and verify:
-
-```bash
-cat /proc/mdstat
-lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
-findmnt /
-findmnt /boot
-findmnt /boot/efi
-sudo mdadm --detail --scan
-sudo efibootmgr -v
-```
-
-Array numbering can change; use filesystem UUIDs in fstab. Check that boot RAID members are healthy and that EFI boot entries and secondary ESP contents are correct. Separate ESPs are not automatically mirrored by mdadm; maintain and verify fallback copies after bootloader updates. Redundant boot partitions do not protect a striped root array.
-
-For a desktop, install `sudo apt install ubuntu-desktop` after the server boots. See troubleshooting for installer and network wait issues. No deployment script creates or formats RAID arrays.
+For conventional storage see [standard installation](installation/02-standard-ubuntu-installation.md). For an advanced fallback see [manual installation](installation/07-manual-raid-installation.md).

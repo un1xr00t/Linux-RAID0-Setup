@@ -19,9 +19,24 @@ Choose one of the following paths:
 | [Ubuntu Server with optional software RAID](docs/raid-setup.md) | Multiple drives; choose redundancy or throughput according to workload |
 | [Manual Desktop installation](docs/manual-raid-installation.md) | Advanced fallback when the installer cannot handle the desired arrays |
 
-For a multi-drive software RAID installation, the recommended path is Ubuntu Server custom storage, followed by installing Ubuntu Desktop on the working system if a GUI is desired. The [step-by-step guide](docs/raid-setup.md) covers EFI, RAID creation, installer troubleshooting, first boot and the desktop conversion. The [network wait fix](docs/troubleshooting.md#slow-boot-after-server-to-desktop-conversion) covers a possible startup delay after conversion.
+For a multi-drive software RAID installation, the recommended path is Ubuntu Server custom storage, followed by installing Ubuntu Desktop on the working system if a GUI is desired. The [step-by-step guide](docs/raid-setup.md) covers EFI, RAID creation, installer troubleshooting, first boot and the desktop conversion. The [network wait fix](docs/troubleshooting/slow-boot-network-services.md#slow-boot-after-server-to-desktop-conversion) covers a possible startup delay after conversion.
 
 RAID is not required for AI. With multiple drives, consider RAID1 for redundancy or RAID0 for replaceable datasets and model caches where throughput matters. RAID0 loses the entire array if any member fails; RAID is not a backup. Separate OS and data drives are also a valid choice.
+
+### Detailed installation chapters
+
+Follow these in order for the Server-to-Desktop RAID path; standard storage users can skip the RAID chapter.
+
+1. [Prepare installation media and UEFI boot](docs/installation/01-preparing-installation-media.md)
+2. [Standard Ubuntu installation (alternative)](docs/installation/02-standard-ubuntu-installation.md)
+3. [Ubuntu Server installer walkthrough](docs/installation/03-ubuntu-server-installation.md)
+4. [Create EFI partitions, RAID1 boot and optional striped root](docs/installation/04-optional-software-raid.md)
+5. [Verify the first Server boot](docs/installation/06-post-installation-verification.md)
+6. [Install Ubuntu Desktop and verify graphical startup](docs/installation/05-server-to-desktop-conversion.md)
+7. [Diagnose slow boot and conditionally disable the network wait unit](docs/troubleshooting/slow-boot-network-services.md)
+8. [Verify the final installation](docs/installation/06-post-installation-verification.md)
+
+The [original manual RAID method](docs/installation/07-manual-raid-installation.md) remains available as a fallback. Installer screen labels are release-dependent; the walkthrough distinguishes the tested workflow from general guidance.
 
 ## 2. Install the AI stack
 
